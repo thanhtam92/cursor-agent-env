@@ -1,0 +1,96 @@
+digraph fw_whitelist_addition {
+    rankdir=TB;
+    fontname="Helvetica";
+    node [fontname="Helvetica", fontsize=11, style=filled, shape=box, margin="0.3,0.15"];
+    edge [fontname="Helvetica", fontsize=10];
+    compound=true;
+    splines=polyline;
+    nodesep=0.6;
+    ranksep=0.8;
+
+    // Color scheme
+    // Service team actions: #4A90D9 (blue)
+    // Device team actions: #50B86C (green)
+    // Decision nodes: #F5A623 (orange)
+    // Start/End: #7B8A8B (gray)
+    // Error/feedback: #E74C3C (red)
+
+    // Start
+    start [label="Start", shape=oval, fillcolor="#7B8A8B", fontcolor=white];
+
+    // Phase 1: Documentation
+    doc [label="FW Upgrade Service Team\nprovides development &\ntesting guidelines", fillcolor="#4A90D9", fontcolor=white];
+
+    // Phase 2: Development
+    dev [label="FW Device Developer\ndevelops device firmware library", fillcolor="#50B86C", fontcolor=white];
+    test_dev [label="FW Device Developer\nperforms BM testing\n& unit testing", fillcolor="#50B86C", fontcolor=white];
+
+    // Phase 3: Request
+    jira [label="FW Device Developer\ncreates JIRA request\n(device info + test results)", fillcolor="#50B86C", fontcolor=white];
+
+    // Phase 4: Review
+    review [label="FW Upgrade Service Team\nreviews & verifies\nsubmitted information", fillcolor="#4A90D9", fontcolor=white];
+    review_ok [label="Information\ncomplete & valid?", shape=diamond, fillcolor="#F5A623", fontcolor=white];
+    feedback_info [label="FW Upgrade Service Team\nsends feedback to\nDevice Developer\n(incomplete/invalid info)", fillcolor="#E74C3C", fontcolor=white];
+    fix_info [label="FW Device Developer\nfixes & resubmits\ninformation", fillcolor="#50B86C", fontcolor=white];
+
+    // Phase 5: Whitelist & Validate
+    whitelist [label="FW Upgrade Service Team\nadds device to whitelist", fillcolor="#4A90D9", fontcolor=white];
+    validate [label="FW Upgrade Service Team\nruns validation tests", fillcolor="#4A90D9", fontcolor=white];
+    validate_ok [label="Validation\nsuccessful?", shape=diamond, fillcolor="#F5A623", fontcolor=white];
+
+    // Error handling
+    error_type [label="Error caused by\nDevice or Service?", shape=diamond, fillcolor="#F5A623", fontcolor=white];
+    feedback_device_err [label="FW Upgrade Service Team\nsends device error\nfeedback to Developer", fillcolor="#E74C3C", fontcolor=white];
+    fix_device [label="FW Device Developer\nfixes device firmware\n& resubmits", fillcolor="#50B86C", fontcolor=white];
+    fix_service [label="FW Upgrade Service Team\nfixes service-side issue", fillcolor="#4A90D9", fontcolor=white];
+
+    // Phase 6: Release
+    release [label="FW Upgrade Service Team\ncreates release image\n& notifies Developer", fillcolor="#4A90D9", fontcolor=white];
+    done [label="Done", shape=oval, fillcolor="#7B8A8B", fontcolor=white];
+
+    // Flow
+    start -> doc;
+    doc -> dev;
+    dev -> test_dev;
+    test_dev -> jira;
+    jira -> review;
+    review -> review_ok;
+
+    review_ok -> whitelist [label="  Yes  "];
+    review_ok -> feedback_info [label="  No  "];
+    feedback_info -> fix_info;
+    fix_info -> review;
+
+    whitelist -> validate;
+    validate -> validate_ok;
+
+    validate_ok -> release [label="  Yes  "];
+    validate_ok -> error_type [label="  No  "];
+
+    error_type -> feedback_device_err [label="  Device  "];
+    error_type -> fix_service [label="  Service  "];
+
+    feedback_device_err -> fix_device;
+    fix_device -> whitelist;
+
+    fix_service -> validate;
+
+    release -> done;
+
+    // Legend
+    subgraph cluster_legend {
+        label="Legend";
+        labeljust=l;
+        style=dashed;
+        color="#999999";
+        fontsize=12;
+        node [shape=box, width=2.5, height=0.4, fontsize=10];
+        leg1 [label="FW Upgrade Service Team", fillcolor="#4A90D9", fontcolor=white];
+        leg2 [label="FW Device Team", fillcolor="#50B86C", fontcolor=white];
+        leg3 [label="Decision Point", fillcolor="#F5A623", fontcolor=white, shape=diamond, width=1.5];
+        leg4 [label="Error / Feedback", fillcolor="#E74C3C", fontcolor=white];
+        leg5 [label="Start / End", fillcolor="#7B8A8B", fontcolor=white, shape=oval];
+        leg1 -> leg2 -> leg3 -> leg4 -> leg5 [style=invis];
+    }
+}
