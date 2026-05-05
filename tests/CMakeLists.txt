@@ -1,0 +1,4 @@
+add_executable(test_fw_whitelist test_fw_whitelist.cpp)
+target_link_libraries(test_fw_whitelist PRIVATE fw_whitelist)
+
+add_test(NAME test_fw_whitelist COMMAND test_fw_whitelist)
